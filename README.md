@@ -12,15 +12,17 @@ Narrately turns PDFs, Word docs, and text files into something you can listen to
 
 ## Features
 
--  Reads **PDF, DOCX, and TXT** files aloud
--  Voice picker, sorted to favor clearer British/natural-sounding voices over robotic defaults
--  Adjustable reading speed, skip forward/back, drag-to-seek scrubber
--  Personal library — add multiple books, each remembers where you left off
--  Light, dark, and system theme
--  Installable like an app (Add to Home Screen on iPhone/Android) — opens full-screen, no browser bars
--  Everything stays on your own device — no account, no server storing your books
--  Built-in feedback box
-- 100% free, no catch
+## ✨ Features
+
+- 📚 **Multi-format support** — Listen to PDF, DOCX, and TXT documents.
+- 🎙️ **Voice selection** — Choose from available voices, prioritizing clearer, more natural-sounding options.
+- ⏩ **Playback controls** — Adjust reading speed, skip forward or backward, and seek to any point.
+- 📖 **Personal library** — Add multiple books and pick up where you left off.
+- 🌓 **Flexible themes** — Switch between light, dark, or system appearance.
+- 📱 **Installable web app** — Add Narrately to your home screen on supported devices for a more app-like experience.
+- 🔒 **Privacy-focused** — Your documents stay on your device; no account is required.
+- 💬 **Built-in feedback** — Share feedback directly through the app.
+- 🆓 **Completely free** — Enjoy the reading experience without a subscription.
 
 
 
