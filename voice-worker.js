@@ -29,7 +29,7 @@ async function store(name, mode, fn) {
     const tx = d.transaction(name, mode);
     const req = fn(tx.objectStore(name));
     tx.oncomplete = () => ok(req && req.result);
-    tx.onerror = tx.onabort = () => no(tx.error || new Error("This phone is out of storage space"));
+    tx.onerror = tx.onabort = () => no(tx.error || (req && req.error) || new Error("storage failed"));
   });
 }
 const getMeta = (v) => store("meta", "readonly", (s) => s.get(v));
@@ -76,8 +76,8 @@ async function download(path) {
   let held = [], size = 0;
   const flush = async () => {
     if (!size) return;
-    const blob = new Blob(held);
-    await store("parts", "readwrite", (s) => s.put(blob, [path, meta.parts]));
+    const bytes = await new Blob(held).arrayBuffer(); // plain bytes: Safari won't store Blobs in private tabs
+    await store("parts", "readwrite", (s) => s.put(bytes, [path, meta.parts]));
     meta.parts++;
     meta.bytes += size;
     held = [];
@@ -115,7 +115,7 @@ async function load(path) {
   session = null;
   loaded = "";
   try {
-    session = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] });
+    session = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"], enableMemPattern: false });
   } catch (e) {
     // A damaged file would fail forever, so drop it and let the next try fetch it fresh.
     if (/protobuf|parse|invalid/i.test(e.message || "")) await removeVoice(path);

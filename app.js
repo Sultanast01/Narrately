@@ -1,6 +1,8 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const MOBILE = matchMedia("(pointer: coarse)").matches;
+// iPads call themselves Macs, so check for touch as well.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 const DEVICE = MOBILE ? "phone" : "computer";
 const keep = {
   get(k, d = null) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
@@ -10,6 +12,12 @@ const keep = {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const icon = (n) => `<svg><use href="#i-${n}" /></svg>`;
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+// A short record of what the sound did, for bug reports. It never includes anything from a document.
+const soundLog = [];
+function trace(...a) {
+  soundLog.push(Math.round(performance.now()) / 1000 + "s " + a.join(" ") + (document.hidden ? " (in background)" : ""));
+  if (soundLog.length > 80) soundLog.shift();
+}
 const setStatus = (m) => ($("status").textContent = m);
 
 // ---------------------------------------------------------------- Theme
@@ -697,6 +705,11 @@ let choice = keep.get("narrately_voice") || ""; // a saved voice id, "device", o
 let have = {}; // voice id -> { done, loaded, total }
 let ready = ""; // voice id loaded in the worker
 let getting = "", gotPct = 0;
+// If the browser runs out of memory it reloads the page with no error. Leave a marker while doing the heavy
+// part, so a crash is noticed next time instead of repeating.
+const CRASH = "narrately_heavy";
+const heavy = (on) => (on ? keep.set(CRASH, String(Number(keep.get(CRASH, "0")) + 1)) : keep.del(CRASH));
+addEventListener("pagehide", () => heavy(false));
 
 let worker = null, replies = new Map(), nextId = 1;
 function ask(msg) {
@@ -740,6 +753,12 @@ async function useVoice(id) {
   choice = id;
   keep.set("narrately_voice", id);
   note = "";
+  if (ready === id && !getting) {
+    // Already loaded, and this is a tap, so it can switch right now.
+    if (playing && mode === "device") start(idx);
+    renderVoices();
+    return renderNote();
+  }
   if (getting && getting !== id) brain().postMessage({ type: "cancelDownload" });
   getting = id;
   gotPct = have[id] && have[id].total ? Math.floor((have[id].loaded / have[id].total) * 100) : 0;
@@ -748,21 +767,32 @@ async function useVoice(id) {
   try {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if (ready !== id) { newEpoch(); pcm.clear(); dropSegment(); if (playing) start(idx); }
+    if (isSaved(id) && ready !== id) heavy(true);
+    trace("load", id);
     await ask({ type: "load", path: v.path });
+    heavy(false);
+    trace("loaded", id);
     if (getting === id) getting = "";
     have[id] = { done: true, loaded: 1, total: 1 };
     if (choice !== id) return;
     ready = id;
     newEpoch();
     pcm.clear();
-    if (playing) handover = true; // switch at the next passage rather than mid-sentence
-    if (playing && mode === "device") prepare(idx + 1);
+    if (playing && mode === "device") {
+      // Switch at the next passage rather than mid-sentence. On iPhones wait for a tap: the built-in voice
+      // holds on to the sound, and Safari is strict about letting go of it without one.
+      handover = !IOS;
+      prepare(idx + 1);
+    }
     if (playing && mode === "saved") start(idx);
   } catch (e) {
+    heavy(false);
+    trace("load failed", e.message);
     if (getting === id) getting = "";
     await checkVoices().catch(() => {});
     if (!e.cancelled) {
       note = isSaved(id) ? `${v.name} couldn't start on this ${DEVICE}. Using the ${DEVICE}'s own voice.` : navigator.onLine === false ? `You're offline. ${v.name} will pick up where it left off next time you press play.` : have[id] && have[id].loaded ? `Saving ${v.name} was interrupted. Press play to carry on from ${Math.floor((have[id].loaded / have[id].total) * 100)}%.` : `Couldn't save ${v.name}. Check your internet, then press play to try again.`;
+      failed = isSaved(id) ? id : failed;
       if (playing && mode === "saved") start(idx);
     }
   } finally {
@@ -782,7 +812,7 @@ function onProgress(m) {
 }
 
 // ---- The queue of prepared audio
-const AHEAD = 600; // seconds of speech to keep ready, so a slow moment never causes silence
+const AHEAD = IOS ? 300 : 600; // seconds of speech to keep ready; less on iPhones, which close pages that use a lot of memory
 const SEGMENT = 180; // longest single stretch of audio; fewer joins means fewer chances to be interrupted
 const pcm = new Map(); // passage -> { data, rate, sec }
 let epoch = 1, askNext = 0, inFlight = 0, waitingFor = -1, handover = false;
@@ -857,6 +887,7 @@ function holdOpen() {
   return audio.play().catch(playRefused);
 }
 function playRefused(e) {
+  trace("play refused", e.name);
   if (e.name !== "NotAllowedError" || !playing || mode !== "saved") return;
   setPlaying(false);
   note = "Your browser paused this. Press play to carry on.";
@@ -906,14 +937,41 @@ audio.addEventListener("ended", () => {
   at(next);
   startSaved(next, 20);
 });
-// A phone call or unplugged headphones pauses the audio from outside.
+// On iPhones the built-in voice pauses all other sound on the page, sometimes a moment after it has stopped.
+// Pauses in that window are Safari's doing, so start again. Any other pause is a phone call or headphones being
+// unplugged, and that should really stop.
+let settleUntil = 0;
 audio.addEventListener("pause", () => {
-  if (playing && mode === "saved" && !audio.ended && audio.paused) setPlaying(false);
+  if (!playing || mode !== "saved" || audio.ended || !audio.paused) return;
+  trace("paused from outside");
+  if (performance.now() < settleUntil) return void setTimeout(nudge, 150);
+  setPlaying(false);
 });
+function nudge() {
+  if (!playing || mode !== "saved" || !audio.paused || !source) return;
+  trace("play again");
+  audio.play().catch(playRefused);
+}
+function quietSpeech() {
+  if (!synth) return;
+  if (synth.speaking || synth.pending) settleUntil = performance.now() + 2500;
+  synth.cancel();
+}
+// Sound can also stall with no event at all. If it hasn't moved for a few seconds, start it again; if that
+// doesn't help, say so instead of sitting there silently.
+let lastT = -1, stuck = 0;
+setInterval(() => {
+  if (!playing || mode !== "saved" || !segOn() || document.hidden) return void (stuck = 0);
+  if (audio.currentTime !== lastT) { lastT = audio.currentTime; stuck = 0; return; }
+  if (++stuck === 2) { trace("stalled"); audio.play().catch(playRefused); }
+  if (stuck === 4) { stuck = 0; setPlaying(false); note = "The sound got stuck. Press play to carry on."; renderNote(); }
+}, 1500);
+for (const n of ["playing", "ended", "stalled", "waiting"]) audio.addEventListener(n, () => trace("audio", n, source));
+audio.addEventListener("error", () => trace("audio error", source, audio.error ? audio.error.code + " " + audio.error.message : ""));
 audio.addEventListener("error", () => { if (playing && mode === "saved" && source) savedFailed("the audio couldn't play"); });
 
 function startSaved(i, need = 0) {
-  speechSynthesis && speechSynthesis.cancel();
+  quietSpeech();
   if (seg && i >= seg.from && i <= seg.to) {
     if (source !== "seg") setSource(segUrl, "seg");
     audio.currentTime = cueOf(i);
@@ -929,6 +987,7 @@ function startSaved(i, need = 0) {
   renderNote();
 }
 function savedFailed(why) {
+  trace("saved voice failed", why);
   ready = "";
   failed = choice;
   pcm.clear();
@@ -944,7 +1003,7 @@ let failed = "";
 const synth = window.speechSynthesis;
 let turn = 0, deviceVoices = [];
 function startDevice(i) {
-  if (!synth) { setPlaying(false); note = "This browser can't speak by itself. Choose a saved voice to listen."; return renderNote(); }
+  if (!synth) { audio.pause(); source = ""; setPlaying(false); note = "This browser can't speak by itself. Choose a saved voice to listen."; return renderNote(); }
   if (source) { audio.pause(); source = ""; }
   const mine = ++turn;
   synth.cancel();
@@ -979,7 +1038,10 @@ function startDevice(i) {
 
 // ---- Controls
 function start(i) {
-  mode = ready && ready === choice ? "saved" : "device";
+  // A voice that's already saved takes a few seconds to load; wait for it rather than starting with the other one.
+  const loading = getting === choice && (isSaved(choice) || !synth);
+  mode = choice && ((ready && ready === choice) || loading) ? "saved" : "device";
+  trace("start", mode);
   if (mode === "saved") { turn++; handover = false; startSaved(i); } else startDevice(i);
   wake();
   renderNote();
@@ -989,9 +1051,10 @@ function play() {
   if (!choice) return offer();
   note = "";
   // A tap is the only moment a phone lets a page start sound, so claim the player now for later.
-  if (source !== "seg" && audio.paused) holdOpen();
   setPlaying(true);
   if (choice !== "device" && ready !== choice && getting !== choice && failed !== choice) useVoice(choice);
+  // Not on iPhones when the built-in voice is next, because the two fight over the sound there.
+  if (source !== "seg" && audio.paused && !(IOS && ready !== choice && !isSaved(choice))) holdOpen();
   // Carry on from the exact word where it was paused.
   if (ready && ready === choice && segOn() && idx >= seg.from && idx <= seg.to && !audio.ended) {
     mode = "saved";
@@ -1092,17 +1155,18 @@ document.addEventListener("visibilitychange", () => {
 let note = "";
 function renderNote() {
   const el = $("bgNote"), v = voiceById(choice);
-  let text = note, link = "";
+  let text = note, link = "", act = () => openSheet("voiceSheet");
   if (getting) {
     const n = voiceById(getting).name;
     text = isSaved(getting) ? `Getting ${n} ready. Keep the app open for a moment.` : `Saving ${n}, ${gotPct}%. Keep the app open until it's done.`;
   } else if (note) { if (choice === "device") link = "Use a voice that keeps going"; }
+  else if (ready && ready === choice && playing && mode === "device" && !handover) { text = `${v.name} is ready.`; link = `Switch to ${v.name}`; act = () => start(idx); }
   else if (ready && ready === choice) text = waitingFor >= 0 && playing ? (cushion ? `This ${DEVICE} makes speech slowly, so it's building up a lead…` : "Getting ready…") : "Keeps playing with your screen off.";
   else if (choice === "device" && MOBILE) { text = "This voice stops when you leave the app."; link = "Use one that keeps going"; }
   else if (v && !isSaved(choice)) text = `${v.name} isn't fully saved yet. Press play to carry on.`;
   el.innerHTML = esc(text) + (link ? ` <button class="link">${link}</button>` : "");
   const a = el.querySelector("button");
-  if (a) a.addEventListener("click", () => openSheet("voiceSheet"));
+  if (a) a.addEventListener("click", act);
   const name = v ? v.name.split(" ")[0] : "This " + DEVICE;
   $("voiceLabel").textContent = name;
   $("setVoiceLabel").textContent = name;
@@ -1286,5 +1350,21 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
   render("library");
   if (sb) sb.auth.onAuthStateChange((_e, session) => setTimeout(() => onSession(session).catch(() => {}), 0));
   await checkVoices().catch(() => {});
-  if (choice && choice !== "device" && isSaved(choice)) useVoice(choice);
+  if (Number(keep.get(CRASH, "0")) >= 2 && voiceById(choice)) {
+    failed = choice;
+    heavy(false);
+    note = `Getting ${voiceById(choice).name} ready closed the app last time, so this is using your ${DEVICE}'s own voice. Choose ${voiceById(choice).name} again to retry.`;
+    renderNote();
+  } else if (choice && choice !== "device" && isSaved(choice) && !getting) useVoice(choice);
 })();
+
+$("soundReport").addEventListener("click", async () => {
+  const text = ["Narrately sound report", navigator.userAgent, `voice ${choice || "none"}, ready ${ready || "none"}, mode ${mode}, speed ${rate}`, ...soundLog].join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    $("soundReportDone").textContent = "Copied. Paste it wherever you're reporting the problem. It has nothing from your documents in it.";
+  } catch (e) {
+    $("feedbackText").value = text;
+    $("soundReportDone").textContent = "It's in the feedback box above, ready to send.";
+  }
+});
