@@ -1,1877 +1,220 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="system">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#dc9a3c" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Narrately: any document, read aloud</title>
+    <meta name="description" content="Add a PDF, Word document or text file and listen to it, even with your screen off. Free." />
+    <meta property="og:title" content="Narrately" />
+    <meta property="og:description" content="Any document, read aloud. Keeps playing with your screen off." />
+    <meta property="og:image" content="https://sultanast01.github.io/Narrately/icons/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e4b37" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
-    <meta name="apple-mobile-web-app-title" content="Narrately" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>Narrately — Any document, read aloud</title>
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="apple-mobile-web-app-title" content="Narrately" />
+    <link rel="icon" href="icons/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        --bg: #ffffff;
-        --surface: #faf8f4;
-        --surface2: #f1ede6;
-        --text: #262220;
-        --muted: #8a8279;
-        --accent: #dc9a3c;
-        --accent-deep: #b97b23;
-        --accent2: #5f9c82;
-        --border: #ece7de;
-      }
-      :root[data-theme="dark"] {
-        --bg: #121113;
-        --surface: #1c1b1e;
-        --surface2: #272529;
-        --text: #f3f0ec;
-        --muted: #9b958d;
-        --accent: #e5aa52;
-        --accent-deep: #c78a2f;
-        --accent2: #6fcbb5;
-        --border: #313035;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root[data-theme="system"] {
-          --bg: #121113;
-          --surface: #1c1b1e;
-          --surface2: #272529;
-          --text: #f3f0ec;
-          --muted: #9b958d;
-          --accent: #e5aa52;
-          --accent-deep: #c78a2f;
-          --accent2: #6fcbb5;
-          --border: #313035;
-        }
-      }
-      * {
-        box-sizing: border-box;
-        -webkit-tap-highlight-color: transparent;
-      }
-      html {
-        scroll-padding-top: env(safe-area-inset-top, 0px);
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        transition:
-          background 0.2s,
-          color 0.2s;
-        font-family:
-          "Inter",
-          -apple-system,
-          system-ui,
-          sans-serif;
-        padding: max(18px, env(safe-area-inset-top)) 18px 90px;
-        max-width: 680px;
-        margin: 0 auto;
-        line-height: 1.5;
-      }
-      .wordmark {
-        font-family: "Fraunces", serif;
-        font-weight: 600;
-        font-size: 28px;
-        letter-spacing: -0.01em;
-      }
-      .tag {
-        color: var(--muted);
-        font-size: 13px;
-        margin-top: 2px;
-      }
-      .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        padding: 6px 0 22px;
-      }
-      .addBtn {
-        background: var(--accent);
-        color: #1a1408;
-        border: none;
-        font-weight: 700;
-        font-size: 14px;
-        padding: 10px 18px;
-        border-radius: 100px;
-        cursor: pointer;
-      }
-      input[type="file"] {
-        display: none;
-      }
-      #status {
-        font-size: 13px;
-        color: var(--muted);
-        min-height: 18px;
-        margin: 4px 0 10px;
-      }
-      #capNote {
-        font-size: 12px;
-        color: var(--muted);
-        margin-bottom: 14px;
-      }
-
-      .sectionLabel {
-        font-family: "Fraunces", serif;
-        font-size: 18px;
-        font-weight: 600;
-        margin: 4px 0 14px;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-        gap: 18px 16px;
-        padding-bottom: 20px;
-      }
-      .tile {
-        cursor: pointer;
-      }
-      .cover {
-        aspect-ratio: 2/3;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: "Fraunces", serif;
-        font-size: 34px;
-        font-weight: 600;
-        color: rgba(0, 0, 0, 0.55);
-        position: relative;
-        overflow: hidden;
-        margin-bottom: 8px;
-        box-shadow: 0 10px 24px -12px rgba(120, 90, 30, 0.4);
-      }
-      .cover .bar {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        height: 4px;
-        background: rgba(0, 0, 0, 0.35);
-      }
-      .tileTitle {
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.3;
-      }
-      .tileMeta {
-        font-size: 12px;
-        color: var(--muted);
-        margin-top: 2px;
-      }
-      .delX {
-        position: absolute;
-        top: 6px;
-        right: 6px;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: rgba(0, 0, 0, 0.4);
-        color: #fff;
-        border: none;
-        font-size: 13px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
-      }
-      .emptyMsg {
-        color: var(--muted);
-        font-size: 14px;
-        padding: 30px 0;
-        text-align: center;
-      }
-
-      /* Player */
-      #playerView,
-      #settingsView {
-        display: none;
-      }
-      .backRow {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 4px 0 20px;
-        color: var(--muted);
-        font-size: 14px;
-        cursor: pointer;
-      }
-      .bigCover {
-        aspect-ratio: 2/3;
-        max-width: 220px;
-        margin: 10px auto 22px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: "Fraunces", serif;
-        font-size: 70px;
-        font-weight: 600;
-        color: rgba(0, 0, 0, 0.5);
-        box-shadow: 0 16px 34px -16px rgba(180, 130, 40, 0.35);
-      }
-      .nowTitle {
-        text-align: center;
-        font-family: "Fraunces", serif;
-        font-size: 22px;
-        font-weight: 600;
-        margin-bottom: 4px;
-      }
-      .nowMeta {
-        text-align: center;
-        color: var(--muted);
-        font-size: 13px;
-        margin-bottom: 26px;
-      }
-      .scrubRow input[type="range"] {
-        -webkit-appearance: none;
-        width: 100%;
-        height: 4px;
-        border-radius: 4px;
-        background: linear-gradient(
-          to right,
-          var(--accent) var(--pct, 0%),
-          var(--border) var(--pct, 0%)
-        );
-        margin: 0;
-      }
-      .scrubRow input[type="range"]::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        width: 13px;
-        height: 13px;
-        border-radius: 50%;
-        background: var(--text);
-        cursor: pointer;
-      }
-      .scrubLabels {
-        display: flex;
-        justify-content: space-between;
-        font-size: 11px;
-        color: var(--muted);
-        margin-top: 6px;
-      }
-
-      .transport {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 26px;
-        margin: 26px 0 8px;
-      }
-      .skipBtn {
-        background: none;
-        border: none;
-        color: var(--text);
-        font-size: 26px;
-        cursor: pointer;
-        padding: 6px;
-      }
-      .playCircle {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: none;
-        font-size: 24px;
-        color: #1a1408;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 10px 22px -8px rgba(180, 130, 40, 0.5);
-      }
-      .stopLink {
-        display: block;
-        text-align: center;
-        color: var(--muted);
-        font-size: 13px;
-        background: none;
-        border: none;
-        cursor: pointer;
-        margin: 6px auto 10px;
-      }
-      .voiceLinkRow {
-        text-align: center;
-        font-size: 12px;
-        color: var(--muted);
-        margin-bottom: 10px;
-        cursor: pointer;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-      .wakeRow {
-        text-align: center;
-        font-size: 12px;
-        color: var(--muted);
-        margin-bottom: 26px;
-      }
-      .wakeRow label {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--muted);
-        margin: 0;
-      }
-      .wakeRow input {
-        width: auto;
-      }
-
-      /* Settings view */
-      .settingsCard {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 16px;
-        margin-bottom: 16px;
-      }
-      .settingsCard h4 {
-        font-family: "Fraunces", serif;
-        font-size: 15px;
-        margin: 0 0 12px;
-        font-weight: 600;
-      }
-      label {
-        display: block;
-        font-size: 12px;
-        color: var(--muted);
-        margin: 10px 0 6px;
-      }
-      label:first-child {
-        margin-top: 0;
-      }
-      select,
-      input[type="range"] {
-        width: 100%;
-        padding: 10px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--surface2);
-        color: var(--text);
-        font-size: 14px;
-      }
-      .checkRow {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        color: var(--muted);
-        margin-top: 10px;
-      }
-      .speedval {
-        display: flex;
-        justify-content: space-between;
-        font-size: 12px;
-        color: var(--muted);
-      }
-      #voiceHint {
-        font-size: 11px;
-        color: var(--muted);
-        margin-top: 8px;
-      }
-      .segRow {
-        display: flex;
-        background: var(--surface2);
-        border-radius: 10px;
-        padding: 3px;
-        gap: 3px;
-      }
-      .segBtn {
-        flex: 1;
-        padding: 9px 0;
-        border: none;
-        background: transparent;
-        color: var(--muted);
-        font-size: 13px;
-        font-weight: 600;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      .segBtn.active {
-        background: var(--bg);
-        color: var(--text);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-      }
-      .aboutText {
-        font-size: 13px;
-        color: var(--muted);
-        line-height: 1.6;
-      }
-      .payBtn {
-        width: 100%;
-        padding: 12px;
-        border-radius: 100px;
-        border: none;
-        background: var(--accent);
-        color: #1a1408;
-        font-weight: 700;
-        font-size: 14px;
-        cursor: pointer;
-        margin-bottom: 8px;
-      }
-      .laterBtn {
-        width: 100%;
-        padding: 10px;
-        border-radius: 100px;
-        border: none;
-        background: transparent;
-        color: var(--muted);
-        font-size: 13px;
-        cursor: pointer;
-      }
-
-      /* Waitlist gate */
-      #waitlistGate {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: var(--bg);
-        z-index: 60;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-      }
-      .gateCard {
-        max-width: 380px;
-        width: 100%;
-      }
-      .gateCard h3 {
-        font-family: "Fraunces", serif;
-        font-size: 20px;
-        margin: 0 0 6px;
-        text-align: center;
-      }
-      .gateCard p {
-        color: var(--muted);
-        font-size: 14px;
-        margin: 0 0 18px;
-        text-align: center;
-      }
-      .gateCard input {
-        width: 100%;
-        padding: 11px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--surface2);
-        color: var(--text);
-        margin-bottom: 12px;
-        font-size: 14px;
-      }
-
-      /* Bottom tab nav */
-      .tabBar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: var(--bg);
-        border-top: 1px solid var(--border);
-        display: flex;
-        justify-content: center;
-        z-index: 40;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      .tabBarInner {
-        display: flex;
-        max-width: 680px;
-        width: 100%;
-      }
-      .tabBtn {
-        flex: 1;
-        background: none;
-        border: none;
-        padding: 10px 0 8px;
-        cursor: pointer;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 3px;
-        color: var(--muted);
-        font-size: 11px;
-        font-weight: 600;
-      }
-      .tabBtn .ic {
-        font-size: 20px;
-      }
-      .tabBtn.active {
-        color: var(--accent-deep);
-      }
-    .skipRow { display: flex; justify-content: center; gap: 8px; margin: 0 0 6px; flex-wrap: wrap; }
-      .skipRow button { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 100px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .bigCover { max-width: 96px !important; margin: 0 auto 12px !important; font-size: 38px !important; }
-      .nowMeta { margin-bottom: 14px !important; }
-      .readView { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; height: 32vh; overflow-y: auto; font-size: 17px; line-height: 1.75; margin-bottom: 18px; }
-      .readView span { cursor: pointer; }
-      .readView .cur { background: rgba(220, 154, 60, 0.25); border-radius: 4px; }
-      .readView mark { background: var(--accent); color: #1a1408; border-radius: 3px; padding: 0 1px; }
-    .stars { display: flex; gap: 6px; justify-content: center; margin: 4px 0 12px; }
-      .stars button { background: none; border: none; font-size: 34px; line-height: 1; color: var(--border); cursor: pointer; padding: 2px; }
-      .stars button.on { color: var(--accent); }
-      .rateBox { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: inherit; font-size: 14px; resize: vertical; }
-      #rateGate { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 70; align-items: center; justify-content: center; padding: 24px; }
-    .skipRow { gap: 6px; margin-bottom: 10px; }
-      .skipRow button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; color: var(--text); font-size: 11px; font-weight: 600; padding: 6px 12px; border-radius: 12px; }
-      .skipRow button span { color: var(--muted); }
-      .skipRow button:active { background: var(--surface2); }
-      .transport { gap: 22px; }
-      .miniPlayer { display: none; position: fixed; left: 8px; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); z-index: 39; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px 10px 8px; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); max-width: 664px; margin: 0 auto; overflow: hidden; cursor: pointer; }
-      .miniCover { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex: none; }
-      .miniText { flex: 1; min-width: 0; }
-      .miniTitle { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .miniSub { font-size: 12px; color: var(--muted); }
-      .miniPlay { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--accent); color: #1a1408; display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer; }
-      .miniBar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); width: 0; }
-      body.hasMini { padding-bottom: 80px; }
-    </style>
+    <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("narrately_theme") || "system"; } catch (e) {}
+    </script>
   </head>
   <body>
-    <div id="waitlistGate">
-      <div class="gateCard">
-        <div class="wordmark" style="text-align: center">Narrately</div>
-        <div class="tag" style="text-align: center; margin-bottom: 22px">Any document, read aloud.</div>
-        <h3 id="authTitle">Sign in</h3>
-        <p>Your library follows you to any device.</p>
-        <label for="authEmail" style="margin-top: 0">Email</label>
-        <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com" />
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-mark" viewBox="0 0 88 72"><g fill="currentColor"><rect class="b1" x="0" y="0" width="12" height="72" rx="6"/><rect class="b2" x="19" y="0" width="12" height="34" rx="6"/><rect class="b3" x="38" y="19" width="12" height="34" rx="6"/><rect class="b4" x="57" y="38" width="12" height="34" rx="6"/><rect class="b5" x="76" y="0" width="12" height="72" rx="6"/></g></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6c0-1.2 1.3-1.9 2.3-1.3l11 7.4c.9.6.9 2 0 2.6l-11 7.4c-1 .6-2.3-.1-2.3-1.3z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="3.5" width="5" height="17" rx="2" fill="currentColor"/><rect x="14" y="3.5" width="5" height="17" rx="2" fill="currentColor"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><rect x="4" y="5" width="3" height="14" rx="1.5" fill="currentColor"/><path fill="currentColor" d="M20 6.4v11.2c0 1-1.1 1.6-2 1l-8-5.6c-.7-.5-.7-1.5 0-2l8-5.6c.9-.6 2 0 2 1z"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><rect x="17" y="5" width="3" height="14" rx="1.5" fill="currentColor"/><path fill="currentColor" d="M4 6.4v11.2c0 1 1.1 1.6 2 1l8-5.6c.7-.5.7-1.5 0-2L6 5.400c-.9-.6-2 0-2 1z"/></symbol>
+      <symbol id="i-back10" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4h4"/></g><text x="12" y="16.1" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor">10</text></symbol>
+      <symbol id="i-fwd10" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/></g><text x="12" y="16.1" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor">10</text></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></g></symbol>
+    </svg>
+
+    <!-- LIBRARY -->
+    <main id="libraryView" class="view">
+      <header class="top">
+        <h1 class="wordmark"><svg class="mark"><use href="#i-mark" /></svg>Narrately</h1>
+        <button class="iconBtn" id="openSettings" aria-label="Settings"><svg><use href="#i-settings" /></svg></button>
+      </header>
+      <p class="notice" id="status" role="status"></p>
+      <div id="continueSlot"></div>
+      <section id="shelf">
+        <div class="shelfHead">
+          <h2>Your library</h2>
+          <button class="btn small" id="addBtn"><svg><use href="#i-plus" /></svg>Add</button>
+        </div>
+        <div class="grid" id="libraryGrid"></div>
+      </section>
+      <section id="emptyState" hidden>
+        <h2>Put your reading in your ears</h2>
+        <p>Add a PDF, a Word document or some text. Narrately reads it to you, and keeps going with your screen off.</p>
+        <button class="btn" id="emptyAdd"><svg><use href="#i-plus" /></svg>Add something to read</button>
+        <button class="btn quiet" id="sampleBtn">Try a one-minute sample</button>
+        <p class="fine">Already have an account? <button class="link" id="emptySignIn">Sign in</button></p>
+      </section>
+    </main>
+
+    <!-- PLAYER -->
+    <main id="playerView" class="view" hidden>
+      <header class="top">
+        <button class="iconBtn" id="backBtn" aria-label="Back to library"><svg><use href="#i-left" /></svg></button>
+        <h1 id="nowTitle"></h1>
+      </header>
+      <div class="reader">
+        <div id="readView" tabindex="0" aria-label="Document text. Tap a passage to listen from there."></div>
+        <button class="btn small" id="followBtn" hidden>Back to where it's reading</button>
+      </div>
+      <div class="deck">
+        <div class="scrubWrap">
+          <svg id="scrubBars" aria-hidden="true"></svg>
+          <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in document" />
+        </div>
+        <div class="times">
+          <span id="timeGone"></span>
+          <span class="jumps"><button data-sec="-900">Back 15 min</button><button data-sec="900">Skip 15 min</button></span>
+          <span id="timeLeft"></span>
+        </div>
+        <div class="transport">
+          <button class="iconBtn" id="prevBtn" aria-label="Previous passage"><svg><use href="#i-prev" /></svg></button>
+          <button class="iconBtn" data-sec="-10" aria-label="Back 10 seconds"><svg><use href="#i-back10" /></svg></button>
+          <button class="playBtn" id="playBtn" aria-label="Play"><svg><use href="#i-play" /></svg></button>
+          <button class="iconBtn" data-sec="10" aria-label="Forward 10 seconds"><svg><use href="#i-fwd10" /></svg></button>
+          <button class="iconBtn" id="nextBtn" aria-label="Next passage"><svg><use href="#i-next" /></svg></button>
+        </div>
+        <div class="options">
+          <button id="speedBtn"><small>Speed</small><b id="speedLabel">1x</b></button>
+          <button id="voiceBtn"><small>Voice</small><b id="voiceLabel"></b></button>
+          <button id="sleepBtn"><small>Sleep timer</small><b id="sleepLabel">Off</b></button>
+        </div>
+        <p id="bgNote" role="status"></p>
+      </div>
+    </main>
+
+    <!-- SETTINGS -->
+    <main id="settingsView" class="view" hidden>
+      <header class="top">
+        <button class="iconBtn" id="settingsBack" aria-label="Back"><svg><use href="#i-left" /></svg></button>
+        <h1>Settings</h1>
+      </header>
+      <section class="group">
+        <h2>Listening</h2>
+        <button class="row" id="setVoice"><span>Voice</span><b id="setVoiceLabel"></b></button>
+        <button class="row" id="setSpeed"><span>Speed</span><b id="setSpeedLabel"></b></button>
+        <label class="row"><span>Keep the screen on while playing</span><input type="checkbox" id="wakeToggle" class="switch" /></label>
+      </section>
+      <section class="group">
+        <h2>Appearance</h2>
+        <div class="seg" id="themeSeg" role="group" aria-label="Theme">
+          <button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button><button data-theme-set="system">Match device</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2>Account</h2>
+        <p id="acctText"></p>
+        <button class="btn small" id="acctBtn"></button>
+      </section>
+      <section class="group" id="feedbackGroup">
+        <h2>Tell us how it's going</h2>
+        <div class="stars" id="stars" role="group" aria-label="Star rating"></div>
+        <textarea id="feedbackText" rows="3" aria-label="Your feedback" placeholder="What works, what doesn't, what's missing"></textarea>
+        <button class="btn small" id="feedbackBtn">Send</button>
+        <p class="fine" id="feedbackStatus" role="status"></p>
+      </section>
+      <section class="group" id="installGroup">
+        <h2>Put Narrately on your home screen</h2>
+        <button class="btn small" id="installBtn" hidden>Install Narrately</button>
+        <p id="installHelp"><strong>iPhone:</strong> tap Share, then Add to Home Screen.<br /><strong>Android:</strong> open the Chrome menu, then Add to Home screen.</p>
+      </section>
+      <section class="group">
+        <h2>About</h2>
+        <p>Narrately is free and built in public. <a href="https://github.com/Sultanast01/narrately" target="_blank" rel="noopener">See the code on GitHub</a>, and leave a star if it helps you.</p>
+        <p class="fine">Saved voices come from the open-source Piper project. Alba is licensed CC BY 4.0, Northern CC BY-SA 4.0, and Jenny is the Jenny (Dioco) voice.</p>
+      </section>
+    </main>
+
+    <!-- MINI PLAYER -->
+    <div id="mini" hidden>
+      <button id="miniOpen"><svg class="mark"><use href="#i-mark" /></svg><span><b id="miniTitle"></b><small id="miniSub"></small></span></button>
+      <button class="playBtn" id="miniPlay" aria-label="Play"><svg><use href="#i-play" /></svg></button>
+    </div>
+
+    <!-- SHEETS -->
+    <dialog id="addSheet" aria-labelledby="addTitle">
+      <form method="dialog"><button class="iconBtn closeX" aria-label="Close"><svg><use href="#i-close" /></svg></button></form>
+      <h2 id="addTitle">Add something to read</h2>
+      <label class="btn wide" for="fileInput">Choose a PDF, Word or text file</label>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" class="srOnly" />
+      <p class="or">or paste text</p>
+      <input type="text" id="pasteTitle" aria-label="Title" placeholder="Title" maxlength="120" />
+      <textarea id="pasteText" rows="5" aria-label="Text to read" placeholder="Paste an article, your notes, anything"></textarea>
+      <button class="btn quiet wide" id="pasteAdd">Add this text</button>
+      <p class="fine" id="addStatus" role="status"></p>
+    </dialog>
+
+    <dialog id="offerSheet" aria-labelledby="offerTitle">
+      <h2 id="offerTitle">Keep listening with your screen off?</h2>
+      <p id="offerText"></p>
+      <button class="btn wide" id="offerSave"></button>
+      <button class="btn quiet wide" id="offerMore">Hear the voices first</button>
+      <button class="link wide" id="offerSkip"></button>
+    </dialog>
+
+    <dialog id="voiceSheet" aria-labelledby="voiceTitle">
+      <form method="dialog"><button class="iconBtn closeX" aria-label="Close"><svg><use href="#i-close" /></svg></button></form>
+      <h2 id="voiceTitle">Voice</h2>
+      <h3>Saved voices</h3>
+      <p class="fine" id="savedHint"></p>
+      <div id="savedList"></div>
+      <h3 id="deviceHead"></h3>
+      <p class="fine" id="deviceHint"></p>
+      <div class="voiceRow" id="deviceRow">
+        <label class="pick"><input type="radio" name="voice" value="device" /><span><b id="deviceName"></b></span></label>
+        <button class="btn quiet small" id="deviceTest">Listen</button>
+      </div>
+      <select id="voiceSelect" aria-label="Device voice"></select>
+      <label class="check"><input type="checkbox" id="allLangs" /> Show voices in every language</label>
+    </dialog>
+
+    <dialog id="speedSheet" aria-labelledby="speedTitle">
+      <form method="dialog"><button class="iconBtn closeX" aria-label="Close"><svg><use href="#i-close" /></svg></button></form>
+      <h2 id="speedTitle">Speed</h2>
+      <output id="rateVal" for="rate">1x</output>
+      <input type="range" id="rate" min="0.5" max="2.5" step="0.1" value="1" aria-label="Speed" />
+      <div class="chips" id="rateChips"></div>
+    </dialog>
+
+    <dialog id="sleepSheet" aria-labelledby="sleepTitle">
+      <form method="dialog"><button class="iconBtn closeX" aria-label="Close"><svg><use href="#i-close" /></svg></button></form>
+      <h2 id="sleepTitle">Stop playing after</h2>
+      <div class="chips" id="sleepChips"></div>
+    </dialog>
+
+    <dialog id="authSheet" aria-labelledby="authTitle">
+      <form method="dialog"><button class="iconBtn closeX" aria-label="Close"><svg><use href="#i-close" /></svg></button></form>
+      <h2 id="authTitle">Sign in</h2>
+      <p>With an account, your library and your place in each book follow you to any device.</p>
+      <form id="authForm">
+        <label for="authEmail">Email</label>
+        <input type="email" id="authEmail" autocomplete="email" required />
         <label for="authPass">Password</label>
-        <input type="password" id="authPass" autocomplete="current-password" placeholder="At least 8 characters" />
-        <button class="payBtn" id="authSubmit">Sign in</button>
-        <button class="laterBtn" id="authToggle">New here? Create an account</button>
-        <div id="gateStatus" style="font-size: 12px; color: var(--muted); text-align: center; min-height: 16px; margin-top: 8px"></div>
-      </div>
-    </div>
+        <input type="password" id="authPass" autocomplete="current-password" minlength="8" required />
+        <button class="btn wide" id="authSubmit">Sign in</button>
+      </form>
+      <button class="link wide" id="authToggle" type="button">New here? Create an account</button>
+      <p class="fine" id="authStatus" role="status"></p>
+    </dialog>
 
-    <div class="topbar">
-      <div>
-        <div class="wordmark">Narrately</div>
-        <div class="tag">Any document, read aloud.</div>
-      </div>
-      <label class="addBtn" for="fileInput" data-goatcounter-click="add-book"
-        >+ Add book</label
-      >
-      <input type="file" id="fileInput" accept=".pdf,.docx,.txt" />
-    </div>
+    <audio id="audio" preload="auto"></audio>
 
-    <div id="libraryView">
-      <div id="status"></div>
-      <div id="capNote"></div>
-      <div class="sectionLabel">Your Library</div>
-      <div class="grid" id="libraryGrid"></div>
-    </div>
-
-    <div id="playerView">
-      <div class="backRow" id="backBtn">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-        Library
-      </div>
-      <div class="bigCover" id="bigCover"></div>
-      <div class="nowTitle" id="nowTitle"></div>
-      <div class="nowMeta" id="nowMeta"></div>
-
-      <div class="readView" id="readView" aria-live="off"></div>
-        <div class="scrubRow">
-        <input type="range" id="scrub" min="0" max="100" value="0" />
-        <div class="scrubLabels">
-          <span id="scrubPos"></span><span id="scrubTotal"></span>
-        </div>
-      </div>
-
-      <div class="transport">
-        <button class="skipBtn" id="prevBtn">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="19,5 19,19 9,12"></polygon>
-            <rect x="5" y="5" width="2.5" height="14"></rect>
-          </svg>
-        </button>
-        <button class="playCircle" id="playBtn"></button>
-        <button class="skipBtn" id="nextBtn">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="5,5 5,19 15,12"></polygon>
-            <rect x="16.5" y="5" width="2.5" height="14"></rect>
-          </svg>
-        </button>
-      </div>
-      <div class="skipRow">
-          <button data-sec="-900" aria-label="Back 15 minutes"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><polyline points="3 3.5 3 8.5 8 8.5"></polyline></svg><span>15 min</span></button>
-          <button data-sec="-10" aria-label="Back 10 seconds"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><polyline points="3 3.5 3 8.5 8 8.5"></polyline></svg><span>10 sec</span></button>
-          <button data-sec="10" aria-label="Forward 10 seconds"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><polyline points="21 3.5 21 8.5 16 8.5"></polyline></svg><span>10 sec</span></button>
-          <button data-sec="900" aria-label="Forward 15 minutes"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><polyline points="21 3.5 21 8.5 16 8.5"></polyline></svg><span>15 min</span></button>
-        </div>
-        <button class="stopLink" id="stopBtn">Stop</button>
-      <div class="voiceLinkRow" id="voiceLinkRow">
-        Voice & speed — change in Settings
-      </div>
-      <div class="wakeRow">
-        <label
-          ><input type="checkbox" id="wakeToggle" checked /> Keep screen on
-          while playing</label
-        >
-      </div>
-    </div>
-
-    <div id="settingsView">
-      <div class="sectionLabel">Settings</div>
-
-      <div class="settingsCard">
-        <h4>Appearance</h4>
-        <div class="segRow" id="themeSeg">
-          <button class="segBtn" data-theme="light">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-            >
-              <circle cx="12" cy="12" r="4"></circle>
-              <line x1="12" y1="2" x2="12" y2="4"></line>
-              <line x1="12" y1="20" x2="12" y2="22"></line>
-              <line x1="4.9" y1="4.9" x2="6.3" y2="6.3"></line>
-              <line x1="17.7" y1="17.7" x2="19.1" y2="19.1"></line>
-              <line x1="2" y1="12" x2="4" y2="12"></line>
-              <line x1="20" y1="12" x2="22" y2="12"></line>
-              <line x1="4.9" y1="19.1" x2="6.3" y2="17.7"></line>
-              <line x1="17.7" y1="6.3" x2="19.1" y2="4.9"></line>
-            </svg>
-            Light
-          </button>
-          <button class="segBtn" data-theme="dark">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M21 12.5A9 9 0 1 1 11.5 3 7 7 0 0 0 21 12.5Z"></path>
-            </svg>
-            Dark
-          </button>
-          <button class="segBtn" data-theme="system">
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect x="2" y="4" width="20" height="13" rx="2"></rect>
-              <line x1="8" y1="21" x2="16" y2="21"></line>
-              <line x1="12" y1="17" x2="12" y2="21"></line>
-            </svg>
-            System
-          </button>
-        </div>
-      </div>
-
-      <div class="settingsCard">
-        <h4>Voice & speed</h4>
-        <label for="voiceSelect">Voice</label>
-        <select id="voiceSelect"></select>
-        <button class="laterBtn" id="voiceTest" style="margin-top: 8px">▶ Test this voice</button>
-        <div class="checkRow">
-          <input type="checkbox" id="allLangs" style="width: auto" /> Show all
-          voices (default: Nigerian and British English only)
-        </div>
-        <div id="voiceHint"></div>
-        <label for="rate">Reading speed</label>
-        <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1" />
-        <div class="speedval">
-          <span>0.5x</span><span id="rateVal">1.0x</span><span>2x</span>
-        </div>
-      </div>
-
-      <div class="settingsCard">
-          <h4>Voice quality</h4>
-          <select id="engineSelect">
-            <option value="browser">Device voices (instant)</option>
-            <option value="natural">Natural voices (about 90 MB, downloads once)</option>
-          </select>
-          <select id="naturalVoiceSelect" style="margin-top: 8px">
-            <option value="bf_emma">Emma (British, female)</option>
-            <option value="bf_isabella">Isabella (British, female)</option>
-            <option value="bf_lily">Lily (British, female)</option>
-            <option value="bm_george">George (British, male)</option>
-            <option value="bm_fable">Fable (British, male)</option>
-          </select>
-          <div class="aboutText" id="naturalStatus" style="margin-top: 8px">Natural voices sound clearer and keep playing when you leave the app. Best on newer phones.</div>
-        </div>
-
-        <div class="settingsCard">
-          <h4>Account</h4>
-          <div class="aboutText" id="acctEmail"></div>
-          <button class="payBtn" id="signOutBtn" style="margin: 10px 0 0">Sign out</button>
-        </div>
-
-        <div class="settingsCard">
-        <h4>Feedback</h4>
-        <div class="aboutText" style="margin-bottom: 10px">
-          Found a bug, or got an idea? Tell me directly.
-        </div>
-        <textarea
-          id="feedbackText"
-          placeholder="What's working, what's not, what you'd love to see..."
-          rows="3"
-          style="
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--surface2);
-            color: var(--text);
-            font-family: inherit;
-            font-size: 14px;
-            resize: vertical;
-            margin-bottom: 10px;
-          "
-        ></textarea>
-        <button class="payBtn" id="feedbackBtn" style="margin-bottom: 0">
-          Send feedback
-        </button>
-        <div
-          id="feedbackStatus"
-          style="font-size: 12px; color: var(--muted); margin-top: 8px"
-        ></div>
-      </div>
-
-      <div class="settingsCard">
-        <h4>Install as an app</h4>
-        <div class="aboutText">
-          <strong>iPhone:</strong> tap Share, then "Add to Home Screen."<br /><strong
-            >Android:</strong
-          >
-          tap the ⋮ menu in Chrome, then "Add to Home screen" / "Install
-          app."<br />It'll open full-screen like a normal app, no browser bars.
-        </div>
-      </div>
-
-      <div class="settingsCard">
-        <h4>About</h4>
-        <div class="aboutText">
-          Narrately is a free resource — reads PDFs, Word docs, and text files
-          aloud right in your browser. Free to use. Your books are saved to your account
-          so they follow you across devices.<br /><br />
-          Built in public.
-          <a
-            href="https://github.com/your-username/narratately"
-            target="_blank"
-            rel="noopener"
-            style="color: var(--accent-deep); font-weight: 600"
-            >View it on GitHub ↗</a
-          >
-          — a star there helps a lot if you find it useful.
-        </div>
-      </div>
-    </div>
-
-    <div id="rateView" style="display: none">
-      <div class="sectionLabel">Rate your experience</div>
-      <div class="settingsCard">
-        <div class="aboutText" style="margin-bottom: 10px">How is Narrately working for you?</div>
-        <div class="stars" id="stars"></div>
-        <textarea id="rateText" class="rateBox" rows="3" placeholder="What would make it better? (optional)"></textarea>
-        <button class="payBtn" id="rateSend" style="margin: 10px 0 0">Send rating</button>
-        <div id="rateStatus" style="font-size: 12px; color: var(--muted); margin-top: 8px"></div>
-      </div>
-    </div>
-
-    <div id="rateGate">
-      <div class="gateCard">
-        <h3>How are we doing?</h3>
-        <p>You've listened for a while — please rate your experience. It helps make Narrately better.</p>
-        <div class="stars" id="gateStars"></div>
-        <textarea id="gateText" class="rateBox" rows="3" placeholder="Anything we should fix or add? (optional)"></textarea>
-        <button class="payBtn" id="gateSend" style="margin: 10px 0 0">Send rating</button>
-        <div id="gateRateStatus" style="font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px"></div>
-      </div>
-    </div>
-
-    <div class="miniPlayer" id="miniPlayer">
-      <div class="miniCover" id="miniCover"></div>
-      <div class="miniText"><div class="miniTitle" id="miniTitle"></div><div class="miniSub" id="miniSub"></div></div>
-      <button class="miniPlay" id="miniPlay" aria-label="Play or pause"></button>
-      <div class="miniBar" id="miniBar"></div>
-    </div>
-
-    <div class="tabBar">
-      <div class="tabBarInner">
-        <button class="tabBtn active" id="navLibrary">
-          <span class="ic"
-            ><svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-              <path
-                d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
-              ></path></svg></span
-          >Library
-        </button>
-        <button class="tabBtn" id="navRate">
-          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.6 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.6"></polygon></svg></span>Rate
-        </button>
-        <button class="tabBtn" id="navSettings">
-          <span class="ic"
-            ><svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="12" cy="12" r="3"></circle>
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-              ></path></svg></span
-          >Settings
-        </button>
-      </div>
-    </div>
-
-    <!-- pdf.js for PDF text extraction -->
     <script src="config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <!-- mammoth.js for DOCX text extraction -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-
-    <script>
-      if (window.pdfjsLib) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-      }
-
-      const statusEl = document.getElementById("status");
-      const voiceSelect = document.getElementById("voiceSelect");
-      const rateInput = document.getElementById("rate");
-      const rateVal = document.getElementById("rateVal");
-      const playBtn = document.getElementById("playBtn");
-      const stopBtn = document.getElementById("stopBtn");
-      const prevBtn = document.getElementById("prevBtn");
-      const nextBtn = document.getElementById("nextBtn");
-      const scrub = document.getElementById("scrub");
-
-      let chunks = [];
-      let idx = 0;
-      let isPlaying = false;
-      let currentBookId = "";
-      let wakeLock = null;
-
-      function safeStorage(fn, fallback) {
-        try {
-          return fn();
-        } catch (e) {
-          return fallback;
-        }
-      }
-
-      const ICON_PLAY =
-        '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>';
-      const ICON_PAUSE =
-        '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16"></rect><rect x="14" y="4" width="5" height="16"></rect></svg>';
-      const ICON_X =
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>';
-      playBtn.innerHTML = ICON_PLAY;
-
-      // ---- THEME ----
-      function applyTheme(theme) {
-        document.documentElement.setAttribute("data-theme", theme);
-        document.querySelectorAll("#themeSeg .segBtn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.theme === theme);
-        });
-        safeStorage(() => localStorage.setItem("narrately_theme", theme), null);
-      }
-      document.querySelectorAll("#themeSeg .segBtn").forEach((b) => {
-        b.addEventListener("click", () => applyTheme(b.dataset.theme));
-      });
-      applyTheme(
-        safeStorage(() => localStorage.getItem("narrately_theme"), null) ||
-          "light",
-      );
-
-      // ---- BACKEND (Supabase): accounts, cloud library, feedback ----
-      // Your Supabase URL/key live in config.js (a separate file), NOT here —
-      // that's intentional, so you can replace this index.html anytime without
-      // losing them. Nothing below needs editing.
-      // (The anon key is meant to be public; the database rules in supabase-setup.sql protect each user's data.)
-      const CFG = window.NARRATELY_CONFIG || {};
-      const SUPABASE_URL = CFG.url || "PASTE_YOUR_SUPABASE_URL";
-      const SUPABASE_ANON_KEY = CFG.key || "PASTE_YOUR_SUPABASE_ANON_KEY";
-      const sb =
-        !SUPABASE_URL.includes("PASTE") && window.supabase
-          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-          : null;
-
-      let me = null;
-      let LIB = {};
-      let synced = new Set();
-      let syncedIdx = {};
-      const pending = new Set();
-      let idxTimer = null;
-
-      function esc(s) {
-        return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-      }
-
-      // Same function names the rest of the app already uses.
-      function getLibrary() {
-        return LIB;
-      }
-      function saveLibrary(lib) {
-        LIB = lib;
-        if (!sb || !me) return false;
-        for (const id of Object.keys(lib)) {
-          if (!synced.has(id) && !pending.has(id)) {
-            pending.add(id);
-            pushBook(id, lib[id]).finally(() => pending.delete(id));
-          } else if (synced.has(id) && (lib[id].idx || 0) !== syncedIdx[id]) {
-            clearTimeout(idxTimer);
-            idxTimer = setTimeout(flushIdx, 3000);
-          }
-        }
-        for (const id of [...synced]) {
-          if (!lib[id]) {
-            synced.delete(id);
-            sb.from("books").delete().eq("id", id).then(() => {});
-          }
-        }
-        return true;
-      }
-      async function pushBook(id, b) {
-        const { error } = await sb.from("books").upsert({
-          id,
-          title: b.title,
-          chunks: b.chunks,
-          idx: b.idx || 0,
-          added_at: b.addedAt || Date.now(),
-        });
-        if (error) {
-          statusEl.textContent = "Could not save to your account: " + error.message;
-          return false;
-        }
-        synced.add(id);
-        syncedIdx[id] = b.idx || 0;
-        return true;
-      }
-      async function flushIdx() {
-        if (!sb || !me) return;
-        for (const id of Object.keys(LIB)) {
-          const v = LIB[id].idx || 0;
-          if (synced.has(id) && v !== syncedIdx[id]) {
-            syncedIdx[id] = v;
-            await sb.from("books").update({ idx: v }).eq("id", id);
-          }
-        }
-      }
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") flushIdx();
-      });
-
-      async function loadCloudLibrary() {
-        const { data, error } = await sb
-          .from("books")
-          .select("id,title,chunks,idx,added_at")
-          .order("added_at", { ascending: false });
-        if (error) {
-          statusEl.textContent = "Could not load your library: " + error.message;
-          return;
-        }
-        LIB = {};
-        synced = new Set();
-        syncedIdx = {};
-        data.forEach((r) => {
-          LIB[r.id] = { title: r.title, chunks: r.chunks, idx: r.idx, addedAt: r.added_at };
-          synced.add(r.id);
-          syncedIdx[r.id] = r.idx;
-        });
-        await importLocalBooks();
-      }
-
-      // Books testers added before accounts existed move into their account on first sign-in (local copy is kept).
-      async function importLocalBooks() {
-        const flag = "narrately_imported_" + me.id;
-        if (safeStorage(() => localStorage.getItem(flag), null)) return;
-        const local = safeStorage(() => JSON.parse(localStorage.getItem("audiobook_library") || "{}"), {});
-        const ids = Object.keys(local).filter((id) => !LIB[id]);
-        let n = 0;
-        for (const id of ids) {
-          LIB[id] = local[id];
-          if (await pushBook(id, local[id])) n++;
-          else delete LIB[id];
-        }
-        if (n === ids.length) safeStorage(() => localStorage.setItem(flag, "1"), null);
-        if (n) statusEl.textContent = `Moved ${n} book${n === 1 ? "" : "s"} from this device into your account.`;
-      }
-
-      // ---- SIGN IN / SIGN UP ----
-      let signUpMode = false;
-      const gateStatus = document.getElementById("gateStatus");
-      function setAuthMode(up) {
-        signUpMode = up;
-        document.getElementById("authTitle").textContent = up ? "Create your account" : "Sign in";
-        document.getElementById("authSubmit").textContent = up ? "Create account" : "Sign in";
-        document.getElementById("authToggle").textContent = up ? "Have an account? Sign in" : "New here? Create an account";
-        document.getElementById("authPass").autocomplete = up ? "new-password" : "current-password";
-        gateStatus.textContent = "";
-      }
-      document.getElementById("authToggle").addEventListener("click", () => setAuthMode(!signUpMode));
-      document.getElementById("authSubmit").addEventListener("click", async () => {
-        const email = document.getElementById("authEmail").value.trim();
-        const password = document.getElementById("authPass").value;
-        if (!sb) {
-          gateStatus.textContent = "The backend isn't connected yet — add your Supabase URL and key in the code.";
-          return;
-        }
-        if (!email.includes("@") || password.length < 8) {
-          gateStatus.textContent = "Enter a valid email and a password of at least 8 characters.";
-          return;
-        }
-        gateStatus.textContent = signUpMode ? "Creating account..." : "Signing in...";
-        const { data, error } = signUpMode
-          ? await sb.auth.signUp({ email, password })
-          : await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          gateStatus.textContent = error.message;
-        } else if (signUpMode && !data.session) {
-          gateStatus.textContent = "Check your email to confirm your account, then sign in.";
-          setAuthMode(false);
-          gateStatus.textContent = "Check your email to confirm your account, then sign in.";
-        }
-      });
-      document.getElementById("signOutBtn").addEventListener("click", async () => {
-        isPlaying = false;
-        cancelAll();
-        await flushIdx();
-        await sb.auth.signOut();
-      });
-
-      function setAppVisible(visible) {
-        [".topbar", ".tabBar"].forEach((sel) => {
-          const el = document.querySelector(sel);
-          if (el) el.style.display = visible ? "" : "none";
-        });
-        document.getElementById("waitlistGate").style.display = visible ? "none" : "flex";
-        updateMini();
-        if (visible) showTab("library");
-      }
-      async function onSession(session) {
-        if (session) {
-          if (me && me.id === session.user.id) return;
-          me = session.user;
-          gateStatus.textContent = "Loading your library...";
-          await loadCloudLibrary();
-          await loadRated();
-          document.getElementById("acctEmail").textContent = "Signed in as " + me.email;
-          setAppVisible(true);
-        } else {
-          me = null;
-          LIB = {};
-          synced = new Set();
-          syncedIdx = {};
-          gateStatus.textContent = "";
-          setAppVisible(false);
-        }
-      }
-      function initAuth() {
-        if (!sb) {
-          setAppVisible(false);
-          gateStatus.textContent = "Backend not connected yet — add your Supabase URL and key in the code.";
-          return;
-        }
-        setAppVisible(false);
-        sb.auth.onAuthStateChange((_evt, session) => {
-          setTimeout(() => onSession(session), 0);
-        });
-      }
-
-      // ---- FEEDBACK (saved to your database, tied to the signed-in user) ----
-      document.getElementById("feedbackBtn").addEventListener("click", async () => {
-        const msg = document.getElementById("feedbackText").value.trim();
-        const fbStatus = document.getElementById("feedbackStatus");
-        if (!msg) {
-          fbStatus.textContent = "Type something first.";
-          return;
-        }
-        fbStatus.textContent = "Sending...";
-        const { error } = await sb.from("feedback").insert({ message: msg });
-        if (error) {
-          fbStatus.textContent = "Something went wrong: " + error.message;
-        } else {
-          fbStatus.textContent = "Thanks — got it!";
-          document.getElementById("feedbackText").value = "";
-        }
-      });
-
-      // ---- TAB NAVIGATION ----
-      function showTab(tab) {
-        document.getElementById("libraryView").style.display =
-          tab === "library" ? "block" : "none";
-        document.getElementById("settingsView").style.display =
-          tab === "settings" ? "block" : "none";
-        document.getElementById("playerView").style.display = "none";
-        document.getElementById("rateView").style.display = tab === "rate" ? "block" : "none";
-        document.getElementById("navRate").classList.toggle("active", tab === "rate");
-        document.querySelector(".tabBar").style.display = "flex";
-        document
-          .getElementById("navLibrary")
-          .classList.toggle("active", tab === "library");
-        document
-          .getElementById("navSettings")
-          .classList.toggle("active", tab === "settings");
-        document.querySelector(".topbar").style.display =
-          tab === "library" ? "flex" : "none";
-        if (tab === "library") { renderLibrary(); maybeAskRating(); }
-        updateMini();
-      }
-      document
-        .getElementById("navLibrary")
-        .addEventListener("click", () => showTab("library"));
-      document.getElementById("navRate").addEventListener("click", () => showTab("rate"));
-      document
-        .getElementById("navSettings")
-        .addEventListener("click", () => showTab("settings"));
-      document
-        .getElementById("voiceLinkRow")
-        .addEventListener("click", () => showTab("settings"));
-
-      // ---- COVER ART (generated, deterministic per title) ----
-      const COVER_PALETTES = [
-        ["#e8b34f", "#b9822c"],
-        ["#6fa88f", "#3d6b58"],
-        ["#c9714f", "#8f4a30"],
-        ["#7a8fc9", "#45568f"],
-        ["#c95f7e", "#8f3a52"],
-        ["#8fb350", "#5a7a2e"],
-      ];
-      function coverStyle(title) {
-        let h = 0;
-        for (let i = 0; i < title.length; i++)
-          h = title.charCodeAt(i) + ((h << 5) - h);
-        const [c1, c2] = COVER_PALETTES[Math.abs(h) % COVER_PALETTES.length];
-        return `background: linear-gradient(145deg, ${c1}, ${c2});`;
-      }
-
-      // ---- LIBRARY STORAGE: see BACKEND section above ----
-      function updateCapNote() {
-        const lib = getLibrary();
-        const count = Object.keys(lib).length;
-        document.getElementById("capNote").textContent =
-          `${count} book${count === 1 ? "" : "s"} in your library — free, no limits.`;
-      }
-
-      function renderLibrary() {
-        updateCapNote();
-        const lib = getLibrary();
-        const ids = Object.keys(lib).sort(
-          (a, b) => (lib[b].addedAt || 0) - (lib[a].addedAt || 0),
-        );
-        const grid = document.getElementById("libraryGrid");
-        if (!ids.length) {
-          grid.innerHTML =
-            '<div class="emptyMsg">No books yet — tap + Add book to get started.</div>';
-          return;
-        }
-        grid.innerHTML = "";
-        ids.forEach((id) => {
-          const b = lib[id];
-          const pct = b.chunks.length
-            ? Math.round(((b.idx || 0) / b.chunks.length) * 100)
-            : 0;
-          const tile = document.createElement("div");
-          tile.className = "tile";
-          tile.innerHTML = `
-      <div class="cover" style="${coverStyle(b.title)}">
-        ${esc(b.title.charAt(0).toUpperCase())}
-        <button class="delX" data-id="${id}">${ICON_X}</button>
-        <div class="bar" style="width:${pct}%"></div>
-      </div>
-      <div class="tileTitle">${esc(b.title)}</div>
-      <div class="tileMeta">${pct}% listened</div>`;
-          tile.querySelector(".cover").addEventListener("click", (e) => {
-            if (e.target.closest(".delX")) return;
-            openBook(id);
-          });
-          tile.querySelector(".delX").addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (confirm(`Remove "${b.title}" from your library?`)) {
-              const lib2 = getLibrary();
-              delete lib2[id];
-              saveLibrary(lib2);
-              renderLibrary();
-            }
-          });
-          grid.appendChild(tile);
-        });
-      }
-
-      function openBook(id) {
-        if (id === currentBookId && chunks.length) { openPlayerView(); return; }
-        const lib = getLibrary();
-        const b = lib[id];
-        if (!b) return;
-        currentBookId = id;
-        chunks = b.chunks;
-        idx = b.idx || 0;
-        document.getElementById("libraryView").style.display = "none";
-        document.getElementById("settingsView").style.display = "none";
-        document.querySelector(".topbar").style.display = "none";
-        document.querySelector(".tabBar").style.display = "none";
-        document.getElementById("playerView").style.display = "block";
-        document.getElementById("bigCover").style.cssText += coverStyle(
-          b.title,
-        );
-        document.getElementById("bigCover").textContent = b.title
-          .charAt(0)
-          .toUpperCase();
-        document.getElementById("nowTitle").textContent = b.title;
-        isPlaying = false;
-        cancelAll();
-        playBtn.innerHTML = ICON_PLAY;
-        showChunk();
-        updateMini();
-      }
-
-      document.getElementById("backBtn").addEventListener("click", () => showTab("library"));
-
-      function openPlayerView() {
-        ["libraryView", "settingsView", "rateView"].forEach((id) => (document.getElementById(id).style.display = "none"));
-        document.querySelector(".topbar").style.display = "none";
-        document.querySelector(".tabBar").style.display = "none";
-        document.getElementById("playerView").style.display = "block";
-        updateMini();
-      }
-      function updateMini() {
-        const el = document.getElementById("miniPlayer");
-        if (!el) return;
-        const b = getLibrary()[currentBookId];
-        const show = !!(me && b && chunks.length && document.getElementById("playerView").style.display !== "block" && document.querySelector(".tabBar").style.display !== "none");
-        el.style.display = show ? "flex" : "none";
-        document.body.classList.toggle("hasMini", show);
-        if (!show) return;
-        const cv = document.getElementById("miniCover");
-        cv.style.cssText = "";
-        cv.style.cssText += coverStyle(b.title);
-        cv.textContent = b.title.charAt(0).toUpperCase();
-        document.getElementById("miniTitle").textContent = b.title;
-        document.getElementById("miniSub").textContent = `Part ${idx + 1} of ${chunks.length}`;
-        document.getElementById("miniPlay").innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
-        document.getElementById("miniBar").style.width = Math.round(((idx + 1) / chunks.length) * 100) + "%";
-      }
-      document.getElementById("miniPlay").addEventListener("click", (e) => { e.stopPropagation(); playBtn.click(); });
-      document.getElementById("miniPlayer").addEventListener("click", openPlayerView);
-
-      // ---- EXTRACTION ----
-      async function extractPdf(file) {
-        const buf = await file.arrayBuffer();
-        const doc = await pdfjsLib.getDocument({ data: buf }).promise;
-        let text = "";
-        for (let i = 1; i <= doc.numPages; i++) {
-          statusEl.textContent = `Reading page ${i} of ${doc.numPages}...`;
-          const page = await doc.getPage(i);
-          const content = await page.getTextContent();
-          text += content.items.map((it) => it.str).join(" ") + "\n";
-        }
-        return text;
-      }
-      async function extractDocx(file) {
-        const buf = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer: buf });
-        return result.value;
-      }
-      async function extractTxt(file) {
-        return await file.text();
-      }
-      function cleanText(text) {
-        return text
-          .replace(/-\n(?=\w)/g, "")
-          .replace(/\s+/g, " ")
-          .trim();
-      }
-      function chunkText(text, maxChars = 240) {
-        const sentences = text.split(/(?<=[.!?])\s+/);
-        const out = [];
-        let cur = "";
-        for (const s of sentences) {
-          if ((cur + " " + s).trim().length <= maxChars)
-            cur = (cur + " " + s).trim();
-          else {
-            if (cur) out.push(cur);
-            cur = s;
-          }
-        }
-        if (cur) out.push(cur);
-        return out;
-      }
-
-      // ---- VOICES ----
-      // Prefer British English, and well-known natural-sounding voice names, over generic/robotic defaults.
-      const PREFERRED_VOICE_HINTS = [
-        "en-gb",
-        "daniel",
-        "serena",
-        "arthur",
-        "martha",
-        "google uk english",
-        "kate",
-        "oliver",
-        "stephanie",
-        "natural",
-        "premium",
-        "enhanced",
-      ];
-      function voiceScore(v) {
-        const name = v.name.toLowerCase();
-        const lang = v.lang.toLowerCase().replace("_", "-");
-        let score = 0;
-        if (lang.startsWith("en-ng")) score += 200;
-        else if (lang.startsWith("en-gb")) score += 100;
-        else if (lang.startsWith("en")) score += 10;
-        if (/natural|neural|premium|enhanced|online/.test(name)) score += 40;
-        PREFERRED_VOICE_HINTS.forEach((hint, i) => {
-          if (name.includes(hint)) score += PREFERRED_VOICE_HINTS.length - i;
-        });
-        return score;
-      }
-      function voiceGroup(v) {
-        const lang = v.lang.toLowerCase().replace("_", "-");
-        if (lang.startsWith("en-ng")) return "Nigerian English";
-        if (lang.startsWith("en-gb")) return "British English";
-        return lang.startsWith("en") ? "Other English" : "Other languages";
-      }
-
-      let allVoices = [];
-      function renderVoiceOptions() {
-        const showAll = document.getElementById("allLangs").checked;
-        let list = allVoices.filter((v) => {
-          const g = voiceGroup(v);
-          return showAll || g === "Nigerian English" || g === "British English";
-        });
-        if (!list.length) list = allVoices.filter((v) => v.lang.toLowerCase().startsWith("en"));
-        if (!list.length) list = allVoices.slice();
-        list.sort((x, y) => voiceScore(y) - voiceScore(x));
-        voiceSelect.innerHTML = "";
-        ["Nigerian English", "British English", "Other English", "Other languages"].forEach((g) => {
-          const items = list.filter((v) => voiceGroup(v) === g);
-          if (!items.length) return;
-          const og = document.createElement("optgroup");
-          og.label = g;
-          items.forEach((v) => {
-            const opt = document.createElement("option");
-            opt.value = v.__idx;
-            opt.textContent = `${v.name} (${v.lang})`;
-            og.appendChild(opt);
-          });
-          voiceSelect.appendChild(og);
-        });
-        const hasNg = allVoices.some((v) => voiceGroup(v) === "Nigerian English");
-        document.getElementById("voiceHint").textContent = hasNg
-          ? `${list.length} voices — Nigerian and British English listed first.`
-          : `${list.length} voices — British English listed first. No Nigerian English voice found on this device. Android: Settings > System > Languages > Text-to-speech > Google > Install voice data > English (Nigeria). Windows/Edge also has Nigerian voices.`;
-        const saved = safeStorage(() => localStorage.getItem("audiobook_voice"), null);
-        if (saved !== null && list.some((v) => String(v.__idx) === saved)) voiceSelect.value = saved;
-        else if (list.length) voiceSelect.value = list[0].__idx;
-      }
-      function populateVoices() {
-        const voices = speechSynthesis.getVoices();
-        if (!voices.length) return;
-        allVoices = voices.map((v, i) => ({
-          name: v.name,
-          lang: v.lang,
-          __idx: i,
-        }));
-        renderVoiceOptions();
-      }
-      document
-        .getElementById("allLangs")
-        .addEventListener("change", renderVoiceOptions);
-      speechSynthesis.onvoiceschanged = populateVoices;
-      populateVoices();
-
-      rateInput.addEventListener("input", () => {
-        rateVal.textContent = parseFloat(rateInput.value).toFixed(1) + "x";
-        safeStorage(
-          () => localStorage.setItem("audiobook_rate", rateInput.value),
-          null,
-        );
-      });
-      const savedRate = safeStorage(
-        () => localStorage.getItem("audiobook_rate"),
-        null,
-      );
-      if (savedRate) {
-        rateInput.value = savedRate;
-        rateVal.textContent = parseFloat(savedRate).toFixed(1) + "x";
-      }
-      voiceSelect.addEventListener("change", () => {
-        safeStorage(
-          () => localStorage.setItem("audiobook_voice", voiceSelect.value),
-          null,
-        );
-      });
-
-      document.getElementById("voiceTest").addEventListener("click", () => {
-        cancelAll();
-        const u = new SpeechSynthesisUtterance("Hello, this is how your book will sound.");
-        const v = speechSynthesis.getVoices()[voiceSelect.value];
-        if (v) u.voice = v;
-        u.rate = parseFloat(rateInput.value);
-        speechSynthesis.speak(u);
-      });
-
-      // ---- WAKE LOCK (keep screen on while playing, to reduce background interruption) ----
-      async function requestWakeLock() {
-        if (!("wakeLock" in navigator)) return;
-        if (!document.getElementById("wakeToggle").checked) return;
-        try {
-          wakeLock = await navigator.wakeLock.request("screen");
-        } catch (err) {
-          /* ignore — not critical */
-        }
-      }
-      function releaseWakeLock() {
-        if (wakeLock) {
-          wakeLock.release().catch(() => {});
-          wakeLock = null;
-        }
-      }
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && isPlaying) {
-          requestWakeLock();
-          // speechSynthesis (the "browser" engine) isn't backed by a real
-          // <audio> element, so mobile Chrome is free to silently kill it
-          // while the tab is backgrounded — that's a platform limit, not
-          // something we can force around. What we CAN do: notice it died
-          // and pick back up from the exact same part automatically, instead
-          // of leaving the student stuck on a dead player.
-          if (engine === "browser" && !speechSynthesis.speaking) {
-            speakCurrent();
-          }
-        }
-      });
-
-      // ---- PLAYBACK ----
-      function renderRead(cs = -1, ce = -1) {
-        const box = document.getElementById("readView");
-        if (!box || !chunks.length) return;
-        const from = Math.max(0, idx - 2), to = Math.min(chunks.length, idx + 10);
-        let h = "";
-        for (let i = from; i < to; i++) {
-          const t = chunks[i];
-          if (i === idx && cs >= 0)
-            h += `<span class="cur" data-i="${i}">${esc(t.slice(0, cs))}<mark>${esc(t.slice(cs, ce))}</mark>${esc(t.slice(ce))}</span> `;
-          else h += `<span${i === idx ? ' class="cur"' : ""} data-i="${i}">${esc(t)}</span> `;
-        }
-        box.innerHTML = h;
-      }
-      document.getElementById("readView").addEventListener("click", (e) => {
-        const sp = e.target.closest("[data-i]");
-        if (sp) jumpTo(Number(sp.dataset.i));
-      });
-
-      function showChunk() {
-        renderRead();
-        document.getElementById("nowMeta").textContent =
-          `Part ${idx + 1} of ${chunks.length}`;
-        const pct = chunks.length ? (idx / (chunks.length - 1 || 1)) * 100 : 0;
-        scrub.value = pct;
-        scrub.style.setProperty("--pct", pct + "%");
-        document.getElementById("scrubPos").textContent = `${idx + 1}`;
-        document.getElementById("scrubTotal").textContent = `${chunks.length}`;
-        const lib = getLibrary();
-        if (lib[currentBookId]) {
-          lib[currentBookId].idx = idx;
-          saveLibrary(lib);
-        }
-        updateMediaSession();
-      }
-
-      function updateMediaSession() {
-        if (!("mediaSession" in navigator)) return;
-        const lib = getLibrary();
-        const title =
-          (lib[currentBookId] && lib[currentBookId].title) || "Narrately";
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title,
-          artist: "Narrately",
-          album: `Part ${idx + 1} of ${chunks.length}`,
-          artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }],
-        });
-        navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
-        updateMini();
-      }
-      if ("mediaSession" in navigator) {
-        navigator.mediaSession.setActionHandler("play", () => playBtn.click());
-        navigator.mediaSession.setActionHandler("pause", () => playBtn.click());
-        navigator.mediaSession.setActionHandler("previoustrack", () =>
-          prevBtn.click(),
-        );
-        navigator.mediaSession.setActionHandler("nexttrack", () =>
-          nextBtn.click(),
-        );
-        // Seek backward/forward from the lock screen / notification controls.
-        // details.seekOffset falls back to 10s if the OS doesn't specify one.
-        navigator.mediaSession.setActionHandler("seekbackward", (details) => {
-          skipSeconds(-(details && details.seekOffset ? details.seekOffset : 10));
-        });
-        navigator.mediaSession.setActionHandler("seekforward", (details) => {
-          skipSeconds(details && details.seekOffset ? details.seekOffset : 10);
-        });
-      }
-
-      let playToken = 0;
-      // ---- NATURAL VOICES (free, runs in the browser, plays as real audio) ----
-      const audioEl = new Audio();
-      audioEl.preload = "auto";
-      function cancelAll() {
-        speechSynthesis.cancel();
-        audioEl.pause();
-      }
-      // Keep the OS lock-screen / notification controls in sync with the real
-      // audio element — this is what lets Android show an accurate position
-      // and respond correctly to play/pause/seek from outside the page.
-      if ("mediaSession" in navigator) {
-        audioEl.addEventListener("play", () => { navigator.mediaSession.playbackState = "playing"; });
-        audioEl.addEventListener("pause", () => { navigator.mediaSession.playbackState = "paused"; });
-        audioEl.addEventListener("timeupdate", () => {
-          if (!isFinite(audioEl.duration) || audioEl.duration <= 0) return;
-          try {
-            navigator.mediaSession.setPositionState({
-              duration: audioEl.duration,
-              playbackRate: audioEl.playbackRate || 1,
-              position: Math.min(audioEl.currentTime, audioEl.duration),
-            });
-          } catch (e) { /* not fatal — some browsers are picky about timing */ }
-        });
-      }
-      // Default is the light "browser" voice. "natural" (real audio, keeps playing in the
-      // background) is opt-in from Settings, because it downloads a ~90 MB model and runs
-      // it on the main thread, which can freeze slower phones if it's forced on everyone.
-      let engine = safeStorage(() => localStorage.getItem("narrately_engine"), "browser") || "browser";
-      let naturalVoice = safeStorage(() => localStorage.getItem("narrately_nvoice"), "bf_emma") || "bf_emma";
-      let kokoro = null, kokoroLoad = null;
-      const clips = new Map();
-      const naturalStatus = (m) => { const el = document.getElementById("naturalStatus"); if (el) el.textContent = m; };
-      const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-      function unlockAudio() { audioEl.src = SILENT; audioEl.play().catch(() => {}); }
-      function loadKokoro() {
-        if (kokoro) return Promise.resolve(kokoro);
-        if (!kokoroLoad) {
-          kokoroLoad = (async () => {
-            const mod = await import("https://esm.sh/kokoro-js@1.2.1").catch(() => import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm"));
-            const { KokoroTTS } = mod;
-            return await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
-              dtype: "q8",
-              device: "wasm",
-              progress_callback: (pr) => {
-                if (pr && pr.status === "progress") naturalStatus("Downloading natural voice... " + Math.round(pr.progress || 0) + "% (first time only)");
-              },
-            });
-          })()
-            .then((t) => { kokoro = t; naturalStatus("Natural voice ready."); return t; })
-            .catch((e) => { kokoroLoad = null; throw e; });
-        }
-        return kokoroLoad;
-      }
-      function clip(i) {
-        const key = i + "|" + naturalVoice;
-        if (!clips.has(key)) {
-          clips.set(key, (async () => {
-            const a = await kokoro.generate(chunks[i], { voice: naturalVoice });
-            return URL.createObjectURL(await a.toBlob());
-          })());
-        }
-        return clips.get(key);
-      }
-      function clearClips() {
-        clips.forEach((pr) => pr.then((u) => URL.revokeObjectURL(u)).catch(() => {}));
-        clips.clear();
-      }
-      async function speakNatural() {
-        const myTurn = ++playToken;
-        try {
-          if (!kokoro) { naturalStatus("Loading natural voice..."); await loadKokoro(); }
-          if (myTurn !== playToken || !isPlaying) return;
-          const url = await clip(idx);
-          if (myTurn !== playToken || !isPlaying) return;
-          for (let k = 1; k <= 2; k++) if (idx + k < chunks.length) clip(idx + k);
-          for (const key of [...clips.keys()]) if (Number(key.split("|")[0]) < idx - 1) { clips.get(key).then((u) => URL.revokeObjectURL(u)).catch(() => {}); clips.delete(key); }
-          audioEl.src = url;
-          audioEl.playbackRate = parseFloat(rateInput.value) || 1;
-          audioEl.onended = () => {
-            if (isPlaying && myTurn === playToken) { bumpParts(); idx++; speakCurrent(); }
-          };
-          await audioEl.play();
-        } catch (e) {
-          naturalStatus("Natural voice failed (" + (e && e.message ? e.message : e) + "). Using the device voice instead.");
-          engine = "browser";
-          const sel = document.getElementById("engineSelect"); if (sel) sel.value = "browser";
-          if (isPlaying && myTurn === playToken) speakCurrent();
-        }
-      }
-      
-      function speakCurrent() {
-        if (idx >= chunks.length) {
-          isPlaying = false;
-          playBtn.innerHTML = ICON_PLAY;
-          updateMediaSession();
-          releaseWakeLock();
-          return;
-        }
-        showChunk();
-        if (engine === "natural") { speakNatural(); return; }
-        const voices = speechSynthesis.getVoices();
-        const v = voices[voiceSelect.value];
-        const myTurn = ++playToken;
-        const start = idx, QUEUE = 12;
-        speechSynthesis.cancel();
-        // Several sentences are queued at once, so the phone's speech engine can keep going without waiting for this page.
-        for (let k = 0; k < QUEUE && start + k < chunks.length; k++) {
-          const i = start + k;
-          const utter = new SpeechSynthesisUtterance(chunks[i]);
-          if (v) utter.voice = v;
-          utter.rate = parseFloat(rateInput.value);
-          utter.onstart = () => {
-            if (myTurn !== playToken || !isPlaying) return;
-            if (i !== idx) { bumpParts(); idx = i; showChunk(); }
-          };
-          utter.onboundary = (e) => {
-            if (myTurn !== playToken || !isPlaying || i !== idx) return;
-            const t = chunks[idx];
-            let end = t.indexOf(" ", e.charIndex);
-            if (end < 0) end = t.length;
-            renderRead(e.charIndex, end);
-          };
-          if (k === QUEUE - 1 || i === chunks.length - 1) {
-            utter.onend = () => {
-              if (isPlaying && myTurn === playToken) { bumpParts(); idx = i + 1; speakCurrent(); }
-            };
-          }
-          speechSynthesis.speak(utter);
-        }
-      }
-
-      playBtn.addEventListener("click", () => {
-        if (isPlaying) {
-          isPlaying = false;
-          cancelAll();
-          playBtn.innerHTML = ICON_PLAY;
-          updateMediaSession();
-          releaseWakeLock();
-        } else {
-          isPlaying = true;
-          playBtn.innerHTML = ICON_PAUSE;
-          requestWakeLock();
-          if (engine === "natural") unlockAudio();
-          speakCurrent();
-        }
-      });
-      stopBtn.addEventListener("click", () => {
-        isPlaying = false;
-        cancelAll();
-        playBtn.innerHTML = ICON_PLAY;
-        updateMediaSession();
-        releaseWakeLock();
-      });
-      function jumpTo(n) {
-        const was = isPlaying;
-        cancelAll();
-        idx = Math.max(0, Math.min(chunks.length - 1, n));
-        if (was) speakCurrent();
-        else showChunk();
-      }
-      // Browser speech has no real timeline, so time skips are estimated from text length (about 14 characters per second at 1x).
-      function skipSeconds(sec) {
-        const rate = parseFloat(rateInput.value) || 1;
-        const dir = sec < 0 ? -1 : 1;
-        let left = Math.abs(sec), i = idx;
-        while (left > 0 && i + dir >= 0 && i + dir < chunks.length) {
-          i += dir;
-          left -= chunks[i].length / (14 * rate);
-        }
-        jumpTo(i);
-      }
-      prevBtn.addEventListener("click", () => jumpTo(idx - 1));
-      nextBtn.addEventListener("click", () => jumpTo(idx + 1));
-      document.querySelectorAll(".skipRow button").forEach((btn) =>
-        btn.addEventListener("click", () => skipSeconds(Number(btn.dataset.sec))),
-      );
-      // Changing voice or speed takes effect straight away.
-      voiceSelect.addEventListener("change", () => { if (isPlaying) jumpTo(idx); });
-      rateInput.addEventListener("change", () => { if (isPlaying) jumpTo(idx); });
-      if ("mediaSession" in navigator) {
-        try {
-          navigator.mediaSession.setActionHandler("seekbackward", () => skipSeconds(-10));
-          navigator.mediaSession.setActionHandler("seekforward", () => skipSeconds(10));
-        } catch (e) {}
-      }
-      scrub.addEventListener("change", () => {
-        isPlaying = false;
-        cancelAll();
-        playBtn.innerHTML = ICON_PLAY;
-        const target = Math.round((scrub.value / 100) * (chunks.length - 1));
-        idx = Math.max(0, Math.min(chunks.length - 1, target));
-        showChunk();
-      });
-
-      // ---- ADD BOOK ----
-      document
-        .getElementById("fileInput")
-        .addEventListener("change", async (e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-
-          statusEl.textContent = "Extracting text...";
-          try {
-            let raw = "";
-            const ext = file.name.split(".").pop().toLowerCase();
-            if (ext === "pdf") raw = await extractPdf(file);
-            else if (ext === "docx") raw = await extractDocx(file);
-            else raw = await extractTxt(file);
-
-            const text = cleanText(raw);
-            const bookChunks = chunkText(text);
-            const id =
-              "b_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-            const title = file.name.replace(/\.(pdf|docx|txt)$/i, "");
-
-            const lib = getLibrary();
-            lib[id] = {
-              title,
-              chunks: bookChunks,
-              idx: 0,
-              addedAt: Date.now(),
-            };
-            const ok = saveLibrary(lib);
-            e.target.value = "";
-            if (!ok) {
-              statusEl.textContent =
-                "Could not save — storage may be full. Remove an old book first.";
-              return;
-            }
-            statusEl.textContent = `Added "${title}" — ${bookChunks.length} parts.`;
-            renderLibrary();
-          } catch (err) {
-            statusEl.textContent = "Error reading file: " + err.message;
-          }
-        });
-
-      document.getElementById("engineSelect").value = engine;
-      document.getElementById("naturalVoiceSelect").value = naturalVoice;
-      document.getElementById("engineSelect").addEventListener("change", async (e) => {
-        engine = e.target.value;
-        safeStorage(() => localStorage.setItem("narrately_engine", engine), null);
-        if (engine === "natural") {
-          try { await loadKokoro(); }
-          catch (err) {
-            naturalStatus("Couldn't load the natural voice (" + (err && err.message ? err.message : err) + "). Device voices stay on.");
-            engine = "browser"; e.target.value = "browser";
-            safeStorage(() => localStorage.setItem("narrately_engine", "browser"), null);
-          }
-        }
-        if (isPlaying) jumpTo(idx);
-      });
-      document.getElementById("naturalVoiceSelect").addEventListener("change", (e) => {
-        naturalVoice = e.target.value;
-        safeStorage(() => localStorage.setItem("narrately_nvoice", naturalVoice), null);
-        clearClips();
-        if (isPlaying && engine === "natural") jumpTo(idx);
-      });
-      // ---- RATE YOUR EXPERIENCE ----
-      let hasRated = false;
-      const partsKey = () => "narrately_parts_" + (me ? me.id : "x");
-      function bumpParts() {
-        safeStorage(() => localStorage.setItem(partsKey(), String((Number(localStorage.getItem(partsKey())) || 0) + 1)), null);
-      }
-      async function loadRated() {
-        const { data } = await sb.from("ratings").select("id").limit(1);
-        hasRated = !!(data && data.length);
-      }
-      function mountRater(starsEl, textEl, btn, statusEl, onDone) {
-        let stars = 0;
-        for (let n = 1; n <= 5; n++) {
-          const b = document.createElement("button");
-          b.textContent = "★";
-          b.setAttribute("aria-label", n + " star" + (n > 1 ? "s" : ""));
-          b.addEventListener("click", () => {
-            stars = n;
-            [...starsEl.children].forEach((c, i) => c.classList.toggle("on", i < n));
-          });
-          starsEl.appendChild(b);
-        }
-        btn.addEventListener("click", async () => {
-          if (!stars) { statusEl.textContent = "Tap a star rating first."; return; }
-          statusEl.textContent = "Sending...";
-          const { error } = await sb.from("ratings").insert({ stars, comment: textEl.value.trim() || null });
-          if (error) { statusEl.textContent = "Something went wrong: " + error.message; return; }
-          hasRated = true;
-          statusEl.textContent = "Thank you!";
-          textEl.value = "";
-          onDone();
-        });
-      }
-      mountRater(document.getElementById("stars"), document.getElementById("rateText"), document.getElementById("rateSend"), document.getElementById("rateStatus"), () => {});
-      mountRater(document.getElementById("gateStars"), document.getElementById("gateText"), document.getElementById("gateSend"), document.getElementById("gateRateStatus"), () => {
-        document.getElementById("rateGate").style.display = "none";
-      });
-      // One required rating, shown after about 20 listened parts, when the person returns to the library (never mid-listening).
-      function maybeAskRating() {
-        if (!sb || !me || hasRated) return;
-        const n = Number(safeStorage(() => localStorage.getItem(partsKey()), 0)) || 0;
-        if (n >= 20) document.getElementById("rateGate").style.display = "flex";
-      }
-
-      if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-      initAuth();
-    </script>
-
-    <!-- GoatCounter: free, privacy-friendly visitor analytics. Sign up free at goatcounter.com,
-     then replace YOURCODE below with your own site code (no credit card needed). -->
-    <script
-      data-goatcounter="https://YOURCODE.goatcounter.com/count"
-      async
-      src="//gc.zgo.at/count.js"
-    ></script>
+    <script src="vendor/supabase.min.js"></script>
+    <script src="app.js"></script>
   </body>
 </html>
